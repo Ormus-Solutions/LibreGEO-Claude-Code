@@ -71,5 +71,5 @@ Removes `scratch/` (the clean configs and any PR clone) from every run, and noth
 ## Helpers
 
 - `bin/control-libre-geo`: the commands above. `--help` prints them.
-- `scripts/check.sh` (repo root): the one check command CI runs on every pull request and on push to `main`.
+- `scripts/check.sh` (repo root): the one check command. No hosted service runs it; a contributor or the maintainer runs it locally before a merge.
 - `scripts/check.sh` also validates `.claude-plugin/plugin.json` and requires `name` and `description` frontmatter in every `skills/*/SKILL.md`.
