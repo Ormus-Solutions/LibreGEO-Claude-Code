@@ -1,4 +1,8 @@
-"""score_passage in skills/geo/scripts/citability_scorer.py. It reads no network."""
+"""score_passage in skills/geo/scripts/citability_scorer.py. It reads no network.
+
+The passages in tests/fixtures/ are made up for these tests: their names,
+numbers and findings are invented and describe no real study.
+"""
 
 import pytest
 
