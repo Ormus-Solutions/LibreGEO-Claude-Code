@@ -19,14 +19,13 @@ The first four are achievable in a working day. The fifth is the heavy lift; seq
 The single highest-leverage GEO move on most non-optimized sites.
 
 ```
-/geo-schema https://your-site.com --audit
+/geo-schema https://your-site.com
 ```
 
-Read the audit. If you see "no JSON-LD detected," generate:
+Read `GEO-SCHEMA-REPORT.md`. The same run detects, validates and generates: the section "Generated JSON-LD Code" holds a block for each missing or incomplete schema. `Organization` (or `Person`) is always generated. `Article` is generated when the skill detects a publisher, so run it on an article too:
 
 ```
-/geo-schema https://your-site.com --generate organization
-/geo-schema https://your-site.com/blog/your-article --generate article
+/geo-schema https://your-site.com/blog/your-article
 ```
 
 The skill writes JSON-LD blocks. Paste into the `<head>` of the relevant pages.
@@ -40,10 +39,10 @@ The skill writes JSON-LD blocks. Paste into the `<head>` of the relevant pages.
 The emerging standard for AI-friendly content disclosure. Faster to ship than schema, smaller score impact, but the trajectory is up — llms.txt support across AI assistants is growing.
 
 ```
-/geo-llmstxt https://your-site.com --generate
+/geo-llmstxt https://your-site.com generate a new llms.txt
 ```
 
-This crawls your site, identifies the highest-value pages, writes an `llms.txt` and (optionally) an `llms-full.txt`. Deploy both to the site root.
+The skill has two modes: it checks an `llms.txt` that exists, or generates a new one. The words after the URL ask for the second. It reads your homepage and sitemap, picks the highest-value pages, and outputs the `llms.txt` content with a short `GEO-LLMSTXT-GENERATION.md` report. Save the `llms.txt` to the site root. The skill describes `llms-full.txt` (a longer version) but its generation steps write only `llms.txt`.
 
 Verify accessibility:
 
