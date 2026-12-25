@@ -1,0 +1,6 @@
+> Example Bakery sells bread and pastries in one shop and takes orders online.
+
+## Main Pages
+
+- [Home](https://example.com/): Opening hours and the menu of the week
+- [Menu](https://example.com/menu): Every bread and pastry with its price
