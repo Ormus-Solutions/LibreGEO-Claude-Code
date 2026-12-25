@@ -17,13 +17,13 @@ Before v1.0.0, `setup.sh` copied each skill folder into `~/.claude/skills/`. Cla
 
 ## `/geo-audit` errors out with rate-limit / 429
 
-The audit makes parallel requests via subagents. If you're hitting rate limits on the target site, throttle:
+The audit fetches up to 50 pages, waits at least 1 second between fetches, and hands the analysis to 5 subagents. The skill reads no option that changes this. If you're hitting rate limits on the target site, ask for fewer pages in plain words:
 
 ```
-/geo-audit https://your-site.com --concurrency 2
+/geo-audit https://your-site.com and cover only the homepage, /pricing and /about
 ```
 
-The default is 8 parallel agents.
+Or check one page at a time with a single-page skill, for example `/geo-citability https://your-site.com/pricing`.
 
 ## `geo-report-pdf` fails with "ReportLab not installed"
 
@@ -37,10 +37,10 @@ To install every dependency the bundled scripts use: `pip install -r skills/geo/
 
 ## Audit takes forever on a large site
 
-The audit walks every URL by default. Cap it:
+The audit never crawls more than 50 pages, and it skips a page that takes more than 30 seconds to fetch. The skill reads no option that changes the limit. To make the run shorter, name the pages you want in plain words:
 
 ```
-/geo-audit https://your-site.com --max-urls 50
+/geo-audit https://your-site.com and cover only the homepage, /pricing and /about
 ```
 
 For sites with > 1000 URLs, run the audit on a representative subset (homepage + 3-5 highest-traffic pages) instead of the whole site.

@@ -5,7 +5,7 @@ You have a site. You want to know whether AI search engines can see, understand,
 ## What you'll learn
 
 - How to run `/geo-audit` and read the output
-- What each of the 9 GEO axes measures and why it matters
+- What each of the 6 GEO categories measures and why it matters
 - Which fixes are 30-second wins and which need engineering work
 - How to track score deltas across runs
 
@@ -25,7 +25,7 @@ In a Claude Code session, at the directory of your choice:
 
 What happens:
 
-1. The orchestrator skill spins up the 8 specialist subagents in parallel.
+1. The orchestrator skill spins up the 5 specialist subagents in parallel.
 2. Each specialist crawls + scores its axis.
 3. Results merge into a composite report.
 
@@ -33,11 +33,11 @@ Expect 2-5 minutes. Don't interrupt — the parallel subagents are doing real wo
 
 ## Step 2 — Read the report
 
-The audit writes to `./geo-audit-<slug>-<timestamp>/`. Open `REPORT.md`.
+The audit writes `GEO-AUDIT-REPORT.md`. Look for it in the directory where you ran the audit, and open it.
 
 ### The composite score
 
-A number 0-100 across nine axes. Anchors:
+A number 0-100 across six categories. Anchors:
 
 - **80-100**: cited frequently across major AI assistants
 - **60-79**: occasionally cited for niche queries
@@ -46,19 +46,16 @@ A number 0-100 across nine axes. Anchors:
 
 The score isn't a vanity metric — it's predictive of actual cite rate, validated against real crawls of ChatGPT + Perplexity citations.
 
-### The nine axes
+### The six categories
 
-| Axis | What it measures | Quick fix? |
-|---|---|---|
-| Citability | Whether passages are quotable as-is | Yes — copy edit |
-| Schema | JSON-LD presence + correctness | Yes — add Organization + Article schema |
-| llms.txt | AI-friendly content disclosure | Yes — generate via `/geo-llmstxt` |
-| Crawler access | robots.txt + headers permit AI bots | Yes — edit robots.txt |
-| Technical | SSR/static HTML, Core Web Vitals | No — engineering work |
-| Content | E-E-A-T signals | Partly — author bylines, dated content |
-| Brand mentions | Brand presence across AI-cited platforms | No — months of brand work |
-| Per-platform | Per-AI-engine tuning | Mixed |
-| Reporting | (this is the report itself, not scored) | — |
+| Category | Weight | What it measures | Quick fix? |
+|---|---|---|---|
+| AI Citability | 25% | How quotable/extractable content is for AI systems | Yes: copy edit |
+| Brand Authority | 20% | Third-party mentions, entity recognition signals | No: months of brand work |
+| Content E-E-A-T | 20% | Experience, Expertise, Authoritativeness, Trustworthiness | Partly: author bylines, dated content |
+| Technical GEO | 15% | AI crawler access, llms.txt, rendering, speed | Mixed: robots.txt and `/geo-llmstxt` are quick, rendering is engineering work |
+| Schema & Structured Data | 10% | Schema.org markup quality and completeness | Yes: add Organization + Article schema |
+| Platform Optimization | 10% | Presence on platforms AI models train on and cite | Mixed |
 
 ## Step 3 — Pick the top finding
 
@@ -69,17 +66,17 @@ Typical first-finding pattern for a non-optimized site:
 > **F-01 · Schema · Critical**
 > **Where**: site root, every page
 > **What's wrong**: no JSON-LD on any page. AI systems extract structured facts from JSON-LD; absent it, they fall back to parsing prose, which is unreliable.
-> **Fix**: Add `Organization` schema to the root + `Article` schema to blog pages. Run `/geo-schema https://your-site.com --generate` to scaffold both.
+> **Fix**: Add `Organization` schema to the root + `Article` schema to blog pages. Run `/geo-schema https://your-site.com` to scaffold both.
 
 ## Step 4 — Apply the fix
 
 For the schema example:
 
 ```
-/geo-schema https://your-site.com --generate
+/geo-schema https://your-site.com
 ```
 
-This writes a `schema.json` and `schema.html` snippet you can paste into your site's `<head>`. Deploy.
+This writes `GEO-SCHEMA-REPORT.md`. Its "Generated JSON-LD Code" section holds the JSON-LD blocks you can paste into your site's `<head>`. Deploy.
 
 ## Step 5 — Re-audit + compare
 

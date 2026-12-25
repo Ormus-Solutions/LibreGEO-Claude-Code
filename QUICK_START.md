@@ -37,17 +37,17 @@ In any Claude Code session:
 /geo-audit https://your-site.com
 ```
 
-The audit walks the site, scores it across nine GEO axes, and writes a report. Expect 2-5 minutes for a 50-page site.
+The audit walks the site, scores it across six GEO categories, and writes a report. Expect 2-5 minutes for a 50-page site.
 
-Output: a composite GEO score (0-100), per-axis scores, a prioritized action plan.
+Output: a composite GEO score (0-100), per-category scores, a prioritized action plan.
 
 ## 3. Read the report
 
-The audit writes to `./geo-audit-<slug>-<ts>/`:
+The audit writes one file. Look for it in the directory where Claude Code is running:
 
-- `REPORT.md` — the report (human-readable)
-- `REPORT.pdf` — same content, polished for client delivery
-- `data.json` — raw findings for downstream automation
+- `GEO-AUDIT-REPORT.md`: the report (human-readable)
+
+The audit writes no PDF. The client report and the PDF come from their own skills, in section 5.
 
 ## 4. Drill into a specific axis
 
@@ -63,16 +63,28 @@ The audit calls each specialist skill underneath. Re-run any one of them directl
 /geo-brand-mentions "Your Brand Name"
 ```
 
-Each one writes its own report under its own folder.
+Each one writes its own file:
+
+| Skill | File |
+|---|---|
+| `/geo-citability` | `GEO-CITABILITY-SCORE.md` |
+| `/geo-schema` | `GEO-SCHEMA-REPORT.md`, with generated JSON-LD |
+| `/geo-llmstxt` | `llms.txt`, ready to deploy |
+| `/geo-crawlers` | `GEO-CRAWLER-ACCESS.md` |
+| `/geo-content` | `GEO-CONTENT-ANALYSIS.md` |
+| `/geo-technical` | `GEO-TECHNICAL-AUDIT.md` |
+| `/geo-brand-mentions` | `GEO-BRAND-MENTIONS.md` |
 
 ## 5. Generate a client-ready deliverable
 
 After running `/geo-audit`, package it for delivery:
 
 ```
-/geo-report ./geo-audit-<slug>-<ts>/
-/geo-report-pdf ./geo-audit-<slug>-<ts>/REPORT.md
+/geo-report https://your-site.com
+/geo-report-pdf
 ```
+
+`/geo-report` combines the results of the earlier runs into `GEO-CLIENT-REPORT.md`. `/geo-report-pdf` takes no path: it looks in the current directory for `GEO-CLIENT-REPORT.md`, `GEO-AUDIT-REPORT.md` or other `GEO-*.md` files, and writes a PDF whose name starts with `GEO-REPORT`. Given a URL, it runs the audit first.
 
 The PDF includes score gauges, bar charts, platform readiness visualizations, and color-coded action tables.
 
