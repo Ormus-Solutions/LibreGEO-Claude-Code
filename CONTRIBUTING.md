@@ -57,7 +57,9 @@ claude plugin install libre-geo@libre-geo
 claude plugin details libre-geo@libre-geo
 ```
 
-CI (`.github/workflows/check.yml`, running `bash scripts/check.sh`) runs the same checks on every pull request (both validations, the `SKILL.md` frontmatter check, and the clean-config install). The same script also validates the plugin with `grok plugin validate`, installs it into a clean Grok Build home, and checks that no `.grok-plugin/marketplace.json` exists: the repo root is the plugin, so Grok installs it directly and needs no marketplace file. If this is your first contribution, the CI run waits until a maintainer approves it.
+`bash scripts/check.sh` is the one check command. It runs the same checks (both validations, the `SKILL.md` frontmatter check, and the clean-config install). The same script also validates the plugin with `grok plugin validate`, installs it into a clean Grok Build home, and runs `python3 scripts/sync-grok-manifest.py --check`, which fails if a `.grok-plugin/marketplace.json` exists: the repo root is the plugin, so Grok installs it directly and needs no marketplace file. It stops at the first failure and ends with `check.sh: every check passed`.
+
+No hosted service runs the script. Run it locally before you open a pull request; the maintainer runs it locally before a merge. It needs `claude`, `grok`, `jq`, `git` and `python3` on PATH, and exits with status 2 when one is missing. Your own config is never touched: both installs go to a scratch folder that is removed on exit.
 
 ## What we accept
 
@@ -85,7 +87,7 @@ cd LibreGEO-Claude-Code
 
 Make changes, run the affected skill against a real site to verify, then submit.
 
-Before opening a PR, run `claude plugin validate .` and `claude plugin validate .claude-plugin/plugin.json`. CI runs both, checks that every `skills/*/SKILL.md` has `name` and `description` frontmatter, and installs the plugin into a clean config. Reference files that ship with a skill by `${CLAUDE_SKILL_DIR}` (Claude Code replaces it with the skill's folder), never by a path under `~/.claude`.
+Before opening a PR, run `claude plugin validate .` and `claude plugin validate .claude-plugin/plugin.json`. `bash scripts/check.sh` runs both, checks that every `skills/*/SKILL.md` has `name` and `description` frontmatter, and installs the plugin into a clean config. Reference files that ship with a skill by `${CLAUDE_SKILL_DIR}` (Claude Code replaces it with the skill's folder), never by a path under `~/.claude`.
 
 ## Branch + PR workflow
 
@@ -97,7 +99,7 @@ git checkout -b docs/<slug>      # docs only
 
 Commit messages: `type(scope): description` — e.g., `feat(schema): add HowTo + FAQPage generators`.
 
-PR template (filled in automatically):
+PR template (the repo has no pull request template file, so paste this into the PR body and fill it in):
 
 ```markdown
 ## Why
@@ -118,9 +120,9 @@ PR template (filled in automatically):
 Each skill lives in `skills/<name>/` with:
 
 - `SKILL.md` — the frontmatter-headed entry document (`name:`, `description:`)
-- `<runner>.sh` or `<runner>.py` — the executable
-- `templates/` — any output templates the skill uses
-- `examples/` — at least one worked example per skill
+- reference `.md` files next to it, in some skills (for example `platforms.md`, `templates.md`, `checks.md`), for detail the entry document points to
+
+Only `skills/geo/` holds more: `scripts/` (the Python scripts), `schema/` (JSON-LD templates) and `requirements.txt` (the Python dependencies of the scripts).
 
 The frontmatter description must include **when to use the skill**, not just what it does. The skill loader reads this for auto-routing.
 
