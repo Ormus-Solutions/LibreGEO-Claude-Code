@@ -15,7 +15,7 @@ You're past the obvious moves. You optimize sites for AI search at scale, across
 The five major AI search engines have different preferences. The bundle's `geo-platform-optimizer` measures and tunes per-platform.
 
 ```
-/geo-platform-optimizer https://your-site.com --platform all
+/geo-platform-optimizer https://your-site.com
 ```
 
 Output: per-platform readiness scores + per-platform action plans.
@@ -62,24 +62,24 @@ example.com
 └── shop.example.com
 ```
 
-Don't deploy one `llms.txt` at the apex covering everything. Deploy one per subdomain, each scoped to that subdomain's high-value content. The skill supports this:
+Don't deploy one `llms.txt` at the apex covering everything. Deploy one per subdomain, each scoped to that subdomain's high-value content. Run the skill once per subdomain, with that subdomain's URL:
 
 ```
-/geo-llmstxt https://blog.example.com --generate --scope subdomain
-/geo-llmstxt https://docs.example.com --generate --scope subdomain
+/geo-llmstxt https://blog.example.com generate a new llms.txt
+/geo-llmstxt https://docs.example.com generate a new llms.txt
 ```
 
-Generated files reference the apex domain's `llms.txt` so an AI crawler arriving at any subdomain finds the right scope.
+The skill has no step that links one `llms.txt` to another. If you want an AI crawler arriving at a subdomain to find the apex file, add a link to the apex domain's `llms.txt` by hand.
 
 ## Schema graphs at scale
 
 A site with > 100 pages should maintain a **schema graph** — a coherent set of JSON-LD blocks that reference each other across pages.
 
 ```
-/geo-schema https://your-site.com --build-graph
+/geo-schema https://your-site.com
 ```
 
-This audits all pages, identifies entity overlaps (same author across articles, same organization across pages), and generates a JSON-LD graph where each entity is defined once and referenced via `@id` elsewhere.
+The skill works on the page you give it. Its generation rules use the `@graph` pattern to put several schemas in one JSON-LD block, and give each schema an `@id` for cross-referencing. It has no step that crawls every page or finds entity overlaps (same author across articles, same organization across pages). Run it on one page of each kind, then define each entity once and reuse its `@id` on the other pages by hand.
 
 Manual schema across 100 pages drifts — author names misspell, dates inconsistent, `sameAs` URLs go stale. A schema graph keeps the entities canonical.
 
@@ -92,7 +92,7 @@ Two patterns:
 1. **Time-window comparison**: Run a baseline cite-rate measurement before the fix, wait 4 weeks, re-measure. Subtract baseline. Coarse but workable.
 2. **Per-page testing**: Apply the fix to half the site, leave the other half untouched. Compare cite rates across the two cohorts after 4 weeks. Requires a script to track citations.
 
-The bundle ships a `track-cites.sh` helper (in `resources/`) that queries ChatGPT + Perplexity for sample queries and records which pages were cited. Run it pre- and post-change.
+The bundle ships no citation tracker. Check by hand: ask ChatGPT and Perplexity the same sample queries pre- and post-change, and record which pages were cited.
 
 ## Cite-rate drift tracking
 
@@ -100,7 +100,7 @@ Stand up a monthly cron that:
 
 1. Runs `/geo-audit` against the site
 2. Logs the composite score + per-axis scores
-3. Runs the `track-cites.sh` helper to sample actual AI citations
+3. Reminds you to sample actual AI citations by hand, with the same queries each time
 4. Charts both over time
 
 When the score moves but cites don't (or vice versa), you've found a measurement-gap to investigate.
