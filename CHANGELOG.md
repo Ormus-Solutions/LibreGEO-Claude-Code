@@ -2,6 +2,15 @@
 
 All notable changes to LibreGEO-Claude-Code.
 
+## [Unreleased]
+
+### Fixed
+- The `geo-schema` agent ran `~/.claude/skills/geo/scripts/fetch_page.py`, a path a plugin install does not create, so its page fetch failed. `agents/geo-schema.md` now runs `${CLAUDE_PLUGIN_ROOT}/skills/geo/scripts/fetch_page.py`, so the script is found wherever the plugin is installed. (#12)
+
+### Changed
+- `CONTRIBUTING.md`, the header of `scripts/check.sh`, and `.grok/skills/verify-libre-geo/SKILL.md` no longer describe a hosted CI run. They say that `bash scripts/check.sh` is the one check command and that a contributor or the maintainer runs it locally. `CONTRIBUTING.md` also says that the repo has no pull request template file (paste the template into the PR body), and lists what a skill folder holds: `SKILL.md`, reference `.md` files in some skills, and `scripts/`, `schema/` and `requirements.txt` only in `skills/geo/`. (#13)
+- `intermediate/README.md` and `advanced/README.md` no longer show options no skill reads (`--audit`, `--generate`, `--platform`, `--scope`, `--build-graph`) or a `track-cites.sh` helper that is not in the repo. Each command is the one the skill takes, and the text says what the skill does not do: `geo-schema` works on one page, `geo-llmstxt` writes only `llms.txt` and links no file to another, and citations are checked by hand. (#14)
+
 ## [1.1.0] - 2026-09-30
 
 ### Added
