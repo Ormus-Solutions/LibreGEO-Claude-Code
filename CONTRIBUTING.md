@@ -128,19 +128,18 @@ The frontmatter description must include **when to use the skill**, not just wha
 
 ## Testing
 
-For Python skills (e.g., `geo-report-pdf`):
+`tests/` holds pytest tests for two of the Python scripts in `skills/geo/scripts/`: `score_passage` in `citability_scorer.py` and `validate_llmstxt` in `llmstxt_generator.py`. They read saved fixtures from `tests/fixtures/` and replace `requests.get`, so they need no network.
+
+Run them from the repo root, in a virtual environment (the folder can be anywhere outside the repo):
 
 ```bash
-cd skills/geo-report-pdf
-python -m pytest tests/
+python3 -m venv /tmp/libregeo-venv
+. /tmp/libregeo-venv/bin/activate
+pip install "beautifulsoup4>=4.12.0,<5.0.0" "requests>=2.32.4,<3.0.0" pytest
+python -m pytest tests
 ```
 
-For shell skills:
-
-```bash
-skills/<skill-name>/<runner>.sh <test-url>
-# Inspect the output report manually.
-```
+The version ranges are the ones in `skills/geo/requirements.txt`. `bash scripts/check.sh` does not run these tests.
 
 ## Code of conduct
 
