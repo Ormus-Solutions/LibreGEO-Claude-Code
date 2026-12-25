@@ -4,12 +4,16 @@ All notable changes to LibreGEO-Claude-Code.
 
 ## [Unreleased]
 
+### Added
+- `tests/`, with 11 pytest tests for two of the Python scripts in `skills/geo/scripts/`: `score_passage` in `citability_scorer.py` (6 tests) and `validate_llmstxt` in `llmstxt_generator.py` (5 tests). They read saved fixtures and replace `requests.get`, so they need no network. The Testing section of `CONTRIBUTING.md` shows how to run them (`python -m pytest tests`), in place of a `skills/geo-report-pdf/tests/` folder that does not exist. `scripts/check.sh` does not run them. (#16)
+
 ### Fixed
 - The `geo-schema` agent ran `~/.claude/skills/geo/scripts/fetch_page.py`, a path a plugin install does not create, so its page fetch failed. `agents/geo-schema.md` now runs `${CLAUDE_PLUGIN_ROOT}/skills/geo/scripts/fetch_page.py`, so the script is found wherever the plugin is installed. (#12)
 
 ### Changed
 - `CONTRIBUTING.md`, the header of `scripts/check.sh`, and `.grok/skills/verify-libre-geo/SKILL.md` no longer describe a hosted CI run. They say that `bash scripts/check.sh` is the one check command and that a contributor or the maintainer runs it locally. `CONTRIBUTING.md` also says that the repo has no pull request template file (paste the template into the PR body), and lists what a skill folder holds: `SKILL.md`, reference `.md` files in some skills, and `scripts/`, `schema/` and `requirements.txt` only in `skills/geo/`. (#13)
 - `intermediate/README.md` and `advanced/README.md` no longer show options no skill reads (`--audit`, `--generate`, `--platform`, `--scope`, `--build-graph`) or a `track-cites.sh` helper that is not in the repo. Each command is the one the skill takes, and the text says what the skill does not do: `geo-schema` works on one page, `geo-llmstxt` writes only `llms.txt` and links no file to another, and citations are checked by hand. (#14)
+- `QUICK_START.md`, `TROUBLESHOOTING.md` and `beginner/README.md` no longer show `--concurrency`, `--max-urls` or `--generate`, which no skill reads, and no longer list a `./geo-audit-<slug>-<ts>/` folder, a PDF and a JSON file as what the audit writes. They give the limits `skills/geo-audit/SKILL.md` sets (5 subagents, at most 50 pages, at least 1 second between fetches, a 30-second timeout per fetch), name `GEO-AUDIT-REPORT.md` as the audit's output, list the file each skill writes, and say six categories where they said nine axes. The `--compare-with` lines stay as they were (K-08 in `LEDGER.md`). (#15)
 
 ## [1.1.0] - 2026-09-30
 
